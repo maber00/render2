@@ -1,7 +1,7 @@
 import { defineConfig, fontProviders } from 'astro/config';
 
 export default defineConfig({
-  site: 'https://render.co',
+  site: 'https://www.render.com.co',
   output: 'static',
   devToolbar: { enabled: false },
   // Las fuentes se descargan al compilar y se sirven desde el propio sitio.
