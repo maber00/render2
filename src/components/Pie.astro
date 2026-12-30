@@ -11,8 +11,13 @@ import Icono from './Icono.astro';
       {redes.map((r) => <li><a href={r.href} target="_blank" rel="noopener"><Icono nombre={r.icono} /><span class="solo-lectores">{r.nombre}</span></a></li>)}
     </ul>
   </div>
-  <p>© <a href="#">Render</a> ~ 2020 | Desarrollo: <a href="https://vivamente.co/" target="_blank" rel="noopener noreferrer">VIVA</a></p>
+  <p>© <a href="/">Render</a> <span id="anio">{new Date().getFullYear()}</span></p>
 </footer>
+
+<script>
+  // El sitio es estático: así el año cambia solo, sin volver a publicar.
+  document.querySelector('#anio')!.textContent = String(new Date().getFullYear());
+</script>
 
 <style>
   footer { background: var(--oscuro); text-align: center; }
