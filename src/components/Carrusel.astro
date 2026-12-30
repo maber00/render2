@@ -119,27 +119,17 @@ const laminas = [
   const puntos = [...raiz.querySelectorAll<HTMLElement>('.puntos button')];
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let actual = 0;
-  let reloj: number | undefined;
-  // La entrada espera al video: el carrusel no avanza solo hasta que se vea.
-  let esperandoVideo = false;
 
-  const programar = () => {
-    clearTimeout(reloj);
-    if (!quieto && !esperandoVideo) reloj = window.setTimeout(() => mostrar(actual + 1), 9000);
-  };
+  // Las láminas solo cambian cuando la persona lo pide.
   const mostrar = (n: number) => {
     actual = (n + laminas.length) % laminas.length;
     laminas.forEach((l, i) => { l.classList.toggle('visible', i === actual); l.inert = i !== actual; });
     puntos.forEach((p, i) => p.classList.toggle('actual', i === actual));
-    programar();
   };
 
   raiz.querySelector('.anterior')!.addEventListener('click', () => mostrar(actual - 1));
   raiz.querySelector('.siguiente')!.addEventListener('click', () => mostrar(actual + 1));
   puntos.forEach((p, i) => p.addEventListener('click', () => mostrar(i)));
-  raiz.addEventListener('mouseenter', () => clearTimeout(reloj));
-  raiz.addEventListener('mouseleave', programar);
-  programar();
 
   let inicioX = 0;
   raiz.addEventListener('touchstart', (e) => { inicioX = e.touches[0].clientX; }, { passive: true });
@@ -148,22 +138,13 @@ const laminas = [
     if (Math.abs(dx) > 50) mostrar(actual + (dx < 0 ? 1 : -1));
   });
 
-  // La entrada espera al video; si no arranca en 8 s, queda su portada y el carrusel sigue.
+  // Si el video no arranca, queda visible su portada.
   const video = raiz.querySelector<HTMLVideoElement>('video')!;
-  const seguir = () => {
-    if (!esperandoVideo) return;
-    esperandoVideo = false;
-    if (!raiz.matches(':hover')) programar();
-  };
   if (quieto) {
     video.autoplay = false;
     video.pause();
     video.hidden = true;
-  } else if (video.currentTime === 0) {
-    esperandoVideo = true;
-    clearTimeout(reloj);
-    video.addEventListener('timeupdate', () => { if (video.currentTime > 0) seguir(); });
-    window.setTimeout(seguir, 8000);
+  } else {
     video.play().catch(() => {});
   }
   // Al volver con "atrás" o a la pestaña, el navegador puede haberlo pausado.
