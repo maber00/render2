@@ -28,7 +28,7 @@ export const trabajos: Trabajo[] = [
   { slug: 'rotoscopia-bonice', titulo: 'ROTOSCOPIA – BONICE', tipo: 'comerciales', imagen: imagen('Fondo-Bonice-Rotoscopia'), youtube: '70fK2Odcw0A' },
   { slug: 'lukafe', titulo: 'LUKAFE', tipo: 'comerciales', imagen: imagen('Fondo-Lukafe'), youtube: 'qTGbghkJBQM' },
   { slug: 'bioexpert', titulo: 'BIOEXPERT', tipo: 'comerciales', imagen: imagen('Fondo-Bioexpert'), youtube: 'ICE1dRRTCoc' },
-  { slug: 'reel-video-corporativo', titulo: 'REEL VIDEO CORPORATIVO', tipo: 'video', imagen: imagen('4-Reel-Video-Corporativo'), youtube: '2w-ODG_VRsI' },
+  { slug: 'reel-video-corporativo', titulo: 'REEL VIDEO CORPORATIVO', tipo: 'video', imagen: imagen('Reel-Corporativo-toma2'), youtube: '2w-ODG_VRsI' },
   { slug: 'reel-motion-graphics', titulo: 'REEL MOTION GRAPHICS', tipo: 'video', imagen: imagen('Fondo-Reel-Motion-Graphics'), youtube: '1NThrbQxYlc' },
   { slug: 'reel-tomas-aereas', titulo: 'REEL TOMAS AÉREAS', tipo: 'video', imagen: imagen('tomas-aereas-cartagena'), youtube: 'uLxfxWjWjMk' },
   { slug: 'detras-de-camaras', titulo: 'DETRÁS DE CAMARAS', tipo: 'video', imagen: imagen('Fondo-detras-de-camaras'), youtube: 'JDVYcn8NZGM' },
