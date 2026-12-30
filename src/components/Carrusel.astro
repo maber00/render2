@@ -4,12 +4,14 @@ import banner2 from '../assets/banners/Banner-2.jpg';
 import banner3 from '../assets/banners/Banner-3.jpg';
 import banner4 from '../assets/banners/Banner-4.jpg';
 import banner5 from '../assets/banners/Banner-5.jpg';
+// Primer fotograma del video: así la entrada no cambia de imagen al arrancar.
+import portadaVideo from '../assets/banners/Somos-Render.jpg';
 import { whatsapp } from '../data/sitio';
 import Icono from './Icono.astro';
 
 const laminas = [
   {
-    fondo: banner2, vimeo: '417275834', grande: true, ancho: 826,
+    fondo: portadaVideo, video: true, grande: true, ancho: 826,
     titulo: 'Somos <b>Render</b> producción audiovisual',
     texto: 'Productora de comerciales, video marketing, tomas aéreas y fotografía publicitaria. Producimos <b>HERRAMIENTAS AUDIOVISUALES CREATIVAS Y EFECTIVAS</b> para empresas de Latinoamérica',
   },
@@ -39,8 +41,11 @@ const laminas = [
   {laminas.map((l, i) => (
     <div class:list={['lamina', { visible: i === 0 }]} inert={i !== 0}>
       <Image src={l.fondo} alt="" widths={[640, 1024, l.fondo.width]} sizes="100vw" loading={i === 0 ? 'eager' : 'lazy'} class="fondo" />
-      {l.vimeo && (
-        <iframe data-src={`https://player.vimeo.com/video/${l.vimeo}?background=1&title=0&byline=0&portrait=0`} title="Video de fondo" allow="autoplay" tabindex="-1" aria-hidden="true"></iframe>
+      {l.video && (
+        <video autoplay muted loop playsinline preload="auto" tabindex="-1" aria-hidden="true">
+          <source src="/video/somos-render-movil.mp4" type="video/mp4" media="(max-width: 767px)" />
+          <source src="/video/somos-render.mp4" type="video/mp4" />
+        </video>
       )}
       <div class="contenido">
         <h2 class:list={{ grande: l.grande }} set:html={l.titulo} />
@@ -72,8 +77,7 @@ const laminas = [
   .lamina.visible { opacity: 1; visibility: visible; transition: opacity .6s; }
   .lamina::after { content: ''; position: absolute; inset: 0; background: rgb(0 0 0 / .4); }
   .fondo { position: absolute; width: 100%; height: 100%; object-fit: cover; }
-  iframe { position: absolute; top: 50%; left: 50%; width: max(100vw, 1544px); aspect-ratio: 16 / 9; translate: -50% -50%; border: 0; pointer-events: none; opacity: 0; transition: opacity .6s; }
-  iframe.listo { opacity: 1; }
+  video { position: absolute; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
   .contenido {
     position: absolute; z-index: 2; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
     padding: 60px 70px 0; text-align: center;
@@ -116,10 +120,12 @@ const laminas = [
   const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let actual = 0;
   let reloj: number | undefined;
+  // La entrada espera al video: el carrusel no avanza solo hasta que se vea.
+  let esperandoVideo = false;
 
   const programar = () => {
     clearTimeout(reloj);
-    if (!quieto) reloj = window.setTimeout(() => mostrar(actual + 1), 9000);
+    if (!quieto && !esperandoVideo) reloj = window.setTimeout(() => mostrar(actual + 1), 9000);
   };
   const mostrar = (n: number) => {
     actual = (n + laminas.length) % laminas.length;
@@ -142,15 +148,28 @@ const laminas = [
     if (Math.abs(dx) > 50) mostrar(actual + (dx < 0 ? 1 : -1));
   });
 
-  // El video de fondo se carga después de la página para no retrasarla.
-  const video = raiz.querySelector<HTMLIFrameElement>('iframe');
-  // Solo se muestra si Vimeo confirma que está listo; si falla, queda la foto.
-  if (video && !quieto) {
-    addEventListener('message', (e) => {
-      if (e.source === video.contentWindow && e.origin === 'https://player.vimeo.com' && String(typeof e.data === 'string' ? e.data : JSON.stringify(e.data)).includes('ready')) video.classList.add('listo');
-    });
-    addEventListener('load', () => { video.src = video.dataset.src!; });
+  // La entrada espera al video; si no arranca en 8 s, queda su portada y el carrusel sigue.
+  const video = raiz.querySelector<HTMLVideoElement>('video')!;
+  const seguir = () => {
+    if (!esperandoVideo) return;
+    esperandoVideo = false;
+    if (!raiz.matches(':hover')) programar();
+  };
+  if (quieto) {
+    video.autoplay = false;
+    video.pause();
+    video.hidden = true;
+  } else if (video.currentTime === 0) {
+    esperandoVideo = true;
+    clearTimeout(reloj);
+    video.addEventListener('timeupdate', () => { if (video.currentTime > 0) seguir(); });
+    window.setTimeout(seguir, 8000);
+    video.play().catch(() => {});
   }
+  // Al volver con "atrás" o a la pestaña, el navegador puede haberlo pausado.
+  const reanudar = () => { if (!quieto && !document.hidden) video.play().catch(() => {}); };
+  addEventListener('pageshow', reanudar);
+  document.addEventListener('visibilitychange', reanudar);
 
   const aviso = document.querySelector<HTMLDialogElement>('#ejemplo-pendiente')!;
   raiz.querySelectorAll('.ejemplo').forEach((b) => b.addEventListener('click', () => aviso.showModal()));
