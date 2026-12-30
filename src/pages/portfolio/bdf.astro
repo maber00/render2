@@ -1,0 +1,50 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import Clientes from '../../components/Clientes.astro';
+import Contacto from '../../components/Contacto.astro';
+import Icono from '../../components/Icono.astro';
+import Pendiente from '../../components/Pendiente.astro';
+import { trabajos } from '../../data/portafolio';
+
+const i = trabajos.findIndex((t) => t.slug === 'bdf');
+const trabajo = trabajos[i];
+const vecinos = [
+  { ...trabajos[i - 1], lado: 'anterior', icono: 'izquierda' },
+  { ...trabajos[i + 1], lado: 'siguiente', icono: 'derecha' },
+] as const;
+---
+<Base titulo={`${trabajo.titulo} – Render`}>
+  <div class="cabecera">
+    <div class="contenedor">
+      <h1>{trabajo.titulo}</h1>
+      <nav aria-label="Ruta"><a href="/">Home</a> <span>/</span> {trabajo.titulo}</nav>
+    </div>
+  </div>
+  <div class="contenedor galeria"><Pendiente texto="Galería de fotos no recuperada" /></div>
+
+  {vecinos.map((v) => (
+    <div class:list={['vecino', v.lado]} title="PENDIENTE: página no recuperada">
+      <span class="pestana"><Icono nombre={v.icono} /></span>
+      <span class="detalle">{v.titulo}{v.imagen && <Image src={v.imagen} alt="" width={90} height={90} />}</span>
+    </div>
+  ))}
+
+  <Clientes />
+  <Contacto />
+</Base>
+
+<style>
+  .cabecera { padding: 32px 0; background: #f0f0f0; }
+  .cabecera .contenedor { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; }
+  h1 { font-size: 16px; line-height: 23px; }
+  nav span { color: #ccc; }
+  .galeria { max-width: 780px; height: 500px; margin-block: 70px; }
+  .vecino { position: fixed; z-index: 40; top: 50%; display: flex; align-items: center; height: 120px; translate: 0 -50%; background: #999; color: #fff; cursor: not-allowed; }
+  .anterior { left: 0; } .siguiente { right: 0; flex-direction: row-reverse; }
+  .pestana { display: grid; place-items: center; width: 38px; height: 100%; font-size: 18px; }
+  .detalle { display: none; align-items: center; gap: 14px; padding: 0 14px; font-size: 13px; }
+  .siguiente .detalle { flex-direction: row-reverse; }
+  .vecino:hover .detalle { display: flex; }
+  @media (max-width: 991px) { .vecino { display: none; } .galeria { height: 320px; margin-block: 40px; } }
+</style>

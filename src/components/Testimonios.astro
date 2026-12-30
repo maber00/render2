@@ -1,0 +1,66 @@
+---
+import { Image, getImage } from 'astro:assets';
+import fondo from '../assets/fondos/Fondo-Testimonios.jpg';
+import quala from '../assets/testimonios/quala-150x150.png';
+import team from '../assets/testimonios/team-150x150.png';
+import compas from '../assets/testimonios/compas-150x150.png';
+import Icono from './Icono.astro';
+
+const testimonios = [
+  { nombre: 'Quala', color: '', area: 'Comunicaciones', logo: quala, texto: '“Por más de 20 años Render ha desarrollado nuestras piezas de comunicación. A través de este tiempo siempre se han preocupado por innovar, exigiéndose para que cada idea, sea mejor que la anterior implementando lo último en tecnología e imprimiendo siempre esa pasión que los caracteriza en cada proyecto.”' },
+  { nombre: 'Alianza', color: 'Team', area: 'Mercadeo', logo: team, texto: '``Render es una empresa que por años me ha proveído de piezas de comunicación altamente efectivas, que han generado alto impacto en las audiencias para las que estaban destinadas, convirtiéndose en palancas eficientes para lograr los objetivos de nuestras marcas.``' },
+  { nombre: 'Compass', color: 'Group', area: 'Gestión humana', logo: compas, texto: '“Render ha permitido que nuestros proyectos audiovisuales se conviertan en sueños hechos realidad, para estar más cerca y conectados de nuestra gente y nuestros clientes. Ha hecho posible llevar nuestro negocio a imágenes importantes que al verlas reflejen la realidad de lo que hacemos.”' },
+];
+const bg = await getImage({ src: fondo, format: 'webp' });
+---
+<section id="testimonios" class="franja" style={`background-image:url(${bg.src})`}>
+  <div class="contenedor">
+    <div class="lista">
+      {testimonios.map((t, i) => (
+        <figure class:list={{ visible: i === 0 }}>
+          <blockquote>{t.texto}</blockquote>
+          <Image src={t.logo} alt="" width={100} height={100} densities={[1, 1.5]} />
+          <figcaption><strong>{t.nombre} {t.color && <span>{t.color}</span>}</strong><small>{t.area}</small></figcaption>
+        </figure>
+      ))}
+    </div>
+    <div class="flechas">
+      <button type="button" class="flecha"><Icono nombre="izquierda" /><span class="solo-lectores">Testimonio anterior</span></button>
+      <button type="button" class="flecha"><Icono nombre="derecha" /><span class="solo-lectores">Testimonio siguiente</span></button>
+    </div>
+  </div>
+</section>
+
+<style>
+  section { --foco: 38%; padding: 170px 0 157px; }
+  .lista { display: grid; max-width: 640px; margin: 0 auto; text-align: center; }
+  figure { grid-area: 1 / 1; margin: 0; opacity: 0; visibility: hidden; transition: opacity .5s, visibility 0s .5s; }
+  figure.visible { opacity: 1; visibility: visible; transition: opacity .5s; }
+  blockquote { margin: 0 0 38px; font-size: 20px; line-height: 31px; }
+  figure :global(img) { margin: 0 auto 20px; border-radius: 50%; }
+  strong { display: block; font-weight: 500; }
+  strong span { color: var(--rojo-claro); }
+  small { font-size: 13px; }
+  .flechas { display: flex; justify-content: center; gap: 8px; margin-top: 6px; }
+  @media (max-width: 767px) { section { padding: 90px 0; } blockquote { font-size: 17px; line-height: 27px; } }
+</style>
+
+<script>
+  const raiz = document.querySelector('#testimonios')!;
+  const items = [...raiz.querySelectorAll('figure')];
+  const [antes, despues] = raiz.querySelectorAll('.flecha');
+  let actual = 0;
+  let reloj: number | undefined;
+  const mostrar = (n: number) => {
+    actual = (n + items.length) % items.length;
+    items.forEach((x, i) => x.classList.toggle('visible', i === actual));
+    programar();
+  };
+  const programar = () => {
+    clearTimeout(reloj);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) reloj = window.setTimeout(() => mostrar(actual + 1), 7000);
+  };
+  antes.addEventListener('click', () => mostrar(actual - 1));
+  despues.addEventListener('click', () => mostrar(actual + 1));
+  programar();
+</script>

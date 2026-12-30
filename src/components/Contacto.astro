@@ -1,0 +1,92 @@
+---
+import { contacto, formularioUrl } from '../data/sitio';
+import Icono from './Icono.astro';
+import Titulo from './Titulo.astro';
+---
+<section id="contact">
+  <div class="contenedor">
+    <Titulo>CONTÁCTANOS</Titulo>
+    <div class="columnas">
+      <form method="post" data-url={formularioUrl}>
+        <label>Nombre*<input type="text" name="nombre" autocomplete="name" maxlength="120" required /></label>
+        <label>Email*<input type="email" name="email" autocomplete="email" maxlength="200" required /></label>
+        <label>Teléfono*<input type="tel" name="telefono" autocomplete="tel" maxlength="40" required /></label>
+        <label class="ancho">Mensaje<textarea name="mensaje" rows="10" maxlength="2000"></textarea></label>
+        <!-- Trampa para robots: las personas no la ven. -->
+        <div class="trampa" aria-hidden="true"><input type="text" name="web" tabindex="-1" autocomplete="off" /></div>
+        <p class="estado" role="status"></p>
+        <button type="submit" class="boton">¡Enviar!</button>
+      </form>
+      <ul>
+        {contacto.map((c) => (
+          <li>
+            <Icono nombre={c.icono} />
+            <div><h3>{c.titulo}</h3><p>{c.lineas.map((l, i) => <>{i > 0 && <br />}{l}</>)}</p></div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  section { padding: 90px 0 145px; background: var(--claro); }
+  .columnas { display: grid; grid-template-columns: 2fr 1fr; gap: 30px; }
+  form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 30px; align-content: start; padding-top: 24px; }
+  label { display: grid; gap: 6px; font-size: 12px; font-weight: 400; }
+  label:nth-child(3) { grid-column: 1; }
+  .ancho { grid-column: 1 / -1; }
+  input, textarea { width: 100%; padding: 8px 15px; border: 1px solid rgb(0 0 0 / .05); border-radius: 2px; background: #fff; color: var(--texto); font: 300 15px/23px var(--fuente-texto); }
+  textarea { height: 248px; resize: vertical; }
+  form .boton { grid-column: 2; justify-self: end; }
+  form .boton:disabled { opacity: .6; cursor: wait; }
+  .trampa { position: absolute; left: -9999px; }
+  .estado { grid-column: 1 / -1; font-weight: 400; }
+  .estado:empty { display: none; }
+  .estado[data-tipo='ok'] { color: #2e7d32; }
+  .estado[data-tipo='error'] { color: var(--rojo); }
+  ul { margin: 0; padding: 0; list-style: none; }
+  li { display: flex; gap: 16px; margin-bottom: 30px; }
+  li > :global(svg) { flex: none; font-size: 25px; color: var(--rojo); }
+  h3 { margin-bottom: 10px; font-size: 16px; }
+  p { margin: 0; }
+  @media (max-width: 767px) {
+    section { padding: 60px 0 80px; }
+    .columnas, form { grid-template-columns: 1fr; }
+    form { padding-top: 0; }
+    label:nth-child(3), form .boton { grid-column: 1; }
+    input, textarea { font-size: 16px; }
+    ul { margin-top: 20px; }
+  }
+</style>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('#contact form')!;
+  const boton = form.querySelector<HTMLButtonElement>('.boton')!;
+  const estado = form.querySelector<HTMLElement>('.estado')!;
+  const avisar = (texto: string, tipo = '') => { estado.textContent = texto; estado.dataset.tipo = tipo; };
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const datos = new FormData(form);
+    if (datos.get('web')) return;
+    datos.delete('web');
+
+    const url = form.dataset.url;
+    if (!url) return avisar('PENDIENTE: el formulario todavía no está conectado. Tu mensaje no se envió.', 'error');
+
+    boton.disabled = true;
+    avisar('Enviando…');
+    try {
+      const envio = new URLSearchParams([...datos].map(([k, v]) => [k, String(v)]));
+      const respuesta = await fetch(url, { method: 'POST', body: envio, signal: AbortSignal.timeout(20000) });
+      if (!respuesta.ok || (await respuesta.json()).ok !== true) throw new Error('Respuesta no válida');
+      form.reset();
+      avisar('Gracias por tu mensaje. Ha sido enviado.', 'ok');
+    } catch {
+      avisar('No pudimos confirmar el envío. Inténtalo de nuevo o escríbenos por WhatsApp.', 'error');
+    } finally {
+      boton.disabled = false;
+    }
+  });
+</script>

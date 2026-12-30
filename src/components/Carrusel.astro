@@ -1,0 +1,157 @@
+---
+import { Image } from 'astro:assets';
+import banner2 from '../assets/banners/Banner-2.jpg';
+import banner3 from '../assets/banners/Banner-3.jpg';
+import banner4 from '../assets/banners/Banner-4.jpg';
+import banner5 from '../assets/banners/Banner-5.jpg';
+import { whatsapp } from '../data/sitio';
+import Icono from './Icono.astro';
+
+const laminas = [
+  {
+    fondo: banner2, vimeo: '417275834', grande: true, ancho: 826,
+    titulo: 'Somos <b>Render</b> producción audiovisual',
+    texto: 'Productora de comerciales, video marketing, tomas aéreas y fotografía publicitaria. Producimos <b>HERRAMIENTAS AUDIOVISUALES CREATIVAS Y EFECTIVAS</b> para empresas de Latinoamérica',
+  },
+  {
+    fondo: banner2, ancho: 750, botones: true, fuerte: true,
+    titulo: 'Conoce las 4 herramientas de <b>video marketing</b> <br>que ayudarán a incrementar tus ventas',
+    texto: 'Herramienta #1: INFO-COMERCIAL Posiciona tu marca de una forma ágil y atractiva, IMPACTA masivamente con poca inversión.',
+  },
+  {
+    fondo: banner3, ancho: 750, botones: true, fuerte: true,
+    titulo: 'Herramienta #2 <b>Motion Graphics</b>',
+    texto: 'Vende, Capacita, Informa, anímate a contar con infografías, textos y personajes en movimiento. Una herramienta RENTABLE, para obtener RESULTADOS contundentes en tus REDES SOCIALES',
+  },
+  {
+    fondo: banner4, ancho: 827, botones: true, fuerte: true,
+    titulo: 'Herramienta #3 <b>Tu lo grabas, nosotros lo editamos</b>',
+    texto: 'Graba con tu celular un mensaje para tus clientes y empleados, nosotros nos encargamos del resto. COMUNICA de una forma económica y efectiva, de manera rápida y cercana.',
+  },
+  {
+    fondo: banner5, ancho: 911, botones: true, fuerte: true,
+    titulo: 'Herramienta #4 <b>Fotografía publicitaria</b>',
+    texto: 'COMUNICA EL VALOR DE TU MARCA, capturamos la esencia de tu negocio o producto en una imagen. GANANDO inmediatez y versatilidad, usándola en TODOS los medios digitales. Es un gran momento para estar en CONTACTO con tus clientes a través de Redes Sociales y WhatsApp.',
+  },
+];
+---
+<section class="carrusel" aria-roledescription="carrusel" aria-label="Presentación">
+  {laminas.map((l, i) => (
+    <div class:list={['lamina', { visible: i === 0 }]} inert={i !== 0}>
+      <Image src={l.fondo} alt="" widths={[640, 1024, l.fondo.width]} sizes="100vw" loading={i === 0 ? 'eager' : 'lazy'} class="fondo" />
+      {l.vimeo && (
+        <iframe data-src={`https://player.vimeo.com/video/${l.vimeo}?background=1&title=0&byline=0&portrait=0`} title="Video de fondo" allow="autoplay" tabindex="-1" aria-hidden="true"></iframe>
+      )}
+      <div class="contenido">
+        <h2 class:list={{ grande: l.grande }} set:html={l.titulo} />
+        <p class:list={{ fuerte: l.fuerte }} style={`max-width:${l.ancho}px`} set:html={l.texto} />
+        {l.botones && (
+          <div class="botones">
+            <button type="button" class="ejemplo">VER EJEMPLO</button>
+            <a href={whatsapp} target="_blank" rel="nofollow noopener" class="cotiza">COTIZA</a>
+          </div>
+        )}
+      </div>
+    </div>
+  ))}
+  <button type="button" class="lado anterior"><Icono nombre="izquierda" /><span class="solo-lectores">Anterior</span></button>
+  <button type="button" class="lado siguiente"><Icono nombre="derecha" /><span class="solo-lectores">Siguiente</span></button>
+  <div class="puntos">
+    {laminas.map((_, i) => <button type="button" class:list={{ actual: i === 0 }}><span class="solo-lectores">Lámina {i + 1}</span></button>)}
+  </div>
+</section>
+
+<dialog id="ejemplo-pendiente" aria-label="Ejemplo pendiente">
+  <p><strong>PENDIENTE</strong><br />El contenido de este ejemplo no se recuperó.</p>
+  <form method="dialog"><button class="boton">Cerrar</button></form>
+</dialog>
+
+<style>
+  .carrusel { position: relative; height: 868px; overflow: hidden; background: #000; color: #fff; }
+  .lamina { position: absolute; inset: 0; opacity: 0; visibility: hidden; transition: opacity .6s, visibility 0s .6s; }
+  .lamina.visible { opacity: 1; visibility: visible; transition: opacity .6s; }
+  .lamina::after { content: ''; position: absolute; inset: 0; background: rgb(0 0 0 / .4); }
+  .fondo { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+  iframe { position: absolute; top: 50%; left: 50%; width: max(100vw, 1544px); aspect-ratio: 16 / 9; translate: -50% -50%; border: 0; pointer-events: none; opacity: 0; transition: opacity .6s; }
+  iframe.listo { opacity: 1; }
+  .contenido {
+    position: absolute; z-index: 2; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 60px 70px 0; text-align: center;
+  }
+  h2 { max-width: 1200px; margin-bottom: 55px; font-size: 42px; font-weight: 400; line-height: 50px; color: #fff; }
+  h2.grande { margin-bottom: 45px; font-size: 62px; line-height: 62px; }
+  h2 :global(b) { font-weight: 900; }
+  p { margin: 0; font-size: 20px; line-height: 32px; }
+  p.fuerte { font-weight: 700; }
+  p :global(b) { font-weight: 700; }
+  .botones { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px 52px; margin-top: 14px; }
+  .botones > * { min-width: 167px; padding: 13px 48px; border: 2px solid #fff; background: none; color: #fff; font-size: 16px; font-weight: 700; line-height: 25px; transition: background .2s, color .2s; }
+  .botones .ejemplo { padding-inline: 50px; border-color: var(--rojo-banner); background: var(--rojo-banner); }
+  .botones > *:hover { border-color: #fff; background: #fff; color: var(--rojo); }
+  .lado { position: absolute; z-index: 3; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; background: rgb(0 0 0 / .5); color: #fff; font-size: 15px; }
+  .anterior { left: 14px; } .siguiente { right: 14px; }
+  .puntos { position: absolute; z-index: 3; bottom: 20px; left: 50%; translate: -50%; display: flex; gap: 8px; }
+  .puntos button { display: grid; place-items: center; width: 15px; height: 15px; padding: 0; border: 0; border-radius: 50%; background: rgb(255 255 255 / .3); }
+  .puntos .actual { background: radial-gradient(#fff 3px, transparent 3.500px); box-shadow: 0 0 0 2px #fff; }
+
+  dialog { margin: auto; width: min(420px, 90vw); padding: 32px; background: #fff; text-align: center; color: var(--texto); }
+  dialog p { margin-bottom: 20px; font-size: 16px; }
+
+  @media (max-width: 1299px) { .carrusel { height: 768px; } }
+  @media (max-width: 767px) {
+    .carrusel { height: 620px; }
+    .contenido { padding: 0 24px 20px; }
+    h2 { margin-bottom: 22px; font-size: 28px; line-height: 34px; }
+    h2.grande { margin-bottom: 22px; font-size: 38px; line-height: 42px; }
+    p { font-size: 16px; line-height: 22px; }
+    .botones { flex-direction: column; margin-top: 24px; }
+    .lado { top: auto; bottom: 8px; translate: none; }
+  }
+</style>
+
+<script>
+  const raiz = document.querySelector<HTMLElement>('.carrusel')!;
+  const laminas = [...raiz.querySelectorAll<HTMLElement>('.lamina')];
+  const puntos = [...raiz.querySelectorAll<HTMLElement>('.puntos button')];
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let actual = 0;
+  let reloj: number | undefined;
+
+  const programar = () => {
+    clearTimeout(reloj);
+    if (!quieto) reloj = window.setTimeout(() => mostrar(actual + 1), 9000);
+  };
+  const mostrar = (n: number) => {
+    actual = (n + laminas.length) % laminas.length;
+    laminas.forEach((l, i) => { l.classList.toggle('visible', i === actual); l.inert = i !== actual; });
+    puntos.forEach((p, i) => p.classList.toggle('actual', i === actual));
+    programar();
+  };
+
+  raiz.querySelector('.anterior')!.addEventListener('click', () => mostrar(actual - 1));
+  raiz.querySelector('.siguiente')!.addEventListener('click', () => mostrar(actual + 1));
+  puntos.forEach((p, i) => p.addEventListener('click', () => mostrar(i)));
+  raiz.addEventListener('mouseenter', () => clearTimeout(reloj));
+  raiz.addEventListener('mouseleave', programar);
+  programar();
+
+  let inicioX = 0;
+  raiz.addEventListener('touchstart', (e) => { inicioX = e.touches[0].clientX; }, { passive: true });
+  raiz.addEventListener('touchend', (e) => {
+    const dx = e.changedTouches[0].clientX - inicioX;
+    if (Math.abs(dx) > 50) mostrar(actual + (dx < 0 ? 1 : -1));
+  });
+
+  // El video de fondo se carga después de la página para no retrasarla.
+  const video = raiz.querySelector<HTMLIFrameElement>('iframe');
+  // Solo se muestra si Vimeo confirma que está listo; si falla, queda la foto.
+  if (video && !quieto) {
+    addEventListener('message', (e) => {
+      if (e.source === video.contentWindow && e.origin === 'https://player.vimeo.com' && String(typeof e.data === 'string' ? e.data : JSON.stringify(e.data)).includes('ready')) video.classList.add('listo');
+    });
+    addEventListener('load', () => { video.src = video.dataset.src!; });
+  }
+
+  const aviso = document.querySelector<HTMLDialogElement>('#ejemplo-pendiente')!;
+  raiz.querySelectorAll('.ejemplo').forEach((b) => b.addEventListener('click', () => aviso.showModal()));
+</script>

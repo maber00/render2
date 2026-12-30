@@ -1,0 +1,26 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/marca/logo-render-1.png';
+import { redes } from '../data/sitio';
+import Icono from './Icono.astro';
+---
+<footer>
+  <div class="arriba">
+    <Image src={logo} alt="Render" />
+    <ul>
+      {redes.map((r) => <li><a href={r.href} target="_blank" rel="noopener"><Icono nombre={r.icono} /><span class="solo-lectores">{r.nombre}</span></a></li>)}
+    </ul>
+  </div>
+  <p>© <a href="#">Render</a> ~ 2020 | Desarrollo: <a href="https://vivamente.co/" target="_blank" rel="noopener noreferrer">VIVA</a></p>
+</footer>
+
+<style>
+  footer { background: var(--oscuro); text-align: center; }
+  .arriba { padding: 100px 0 70px; border-bottom: 1px solid #404040; }
+  .arriba :global(img) { margin: auto; width: 220px; }
+  ul { display: flex; justify-content: center; gap: 8px; margin: 24px 0 0; padding: 0; list-style: none; }
+  li a { display: grid; place-items: center; width: 42px; height: 42px; border: 1px solid #404040; color: #fff; font-size: 20px; }
+  li a:hover { background: #404040; }
+  p { margin: 0; padding: 55px 15px; }
+  p a { color: var(--rojo-claro); }
+</style>

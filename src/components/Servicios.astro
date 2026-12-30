@@ -1,0 +1,45 @@
+---
+import { Image } from 'astro:assets';
+import comerciales from '../assets/servicios/Comerciales-400x400.jpg';
+import video from '../assets/servicios/Video-400x400.jpg';
+import fotografia from '../assets/servicios/Fotografia-400x400.jpg';
+import Titulo from './Titulo.astro';
+
+const servicios = [
+  {
+    titulo: 'PRODUCCIÓN DE COMERCIALES', imagen: comerciales, alt: 'Comerciales',
+    lista: ['Comerciales para Televisión y plataformas digitales', 'Videomatic (Piloto de la idea de un comercial para ser testeado)', 'Postproducción de Comerciales', 'Rotoscopia.'],
+  },
+  {
+    titulo: 'PRODUCCIÓN DE VIDEO', imagen: video, alt: 'Video',
+    lista: ['Corporativo o Institucional', 'Lanzamiento de producto', 'Video Marketing', 'Video Animado / Motion Graphics', 'Tomas Aéreas', 'Capacitación', 'Detrás de Cámaras', 'Himnos / Videoclip', 'Video 360', 'Responsabilidad Social'],
+  },
+  { titulo: 'FOTOGRAFÍA PUBLICITARIA', imagen: fotografia, alt: 'Fotografia', lista: ['Corporativa', 'Producto', 'Inmobiliaria'] },
+];
+---
+<section id="about">
+  <div class="contenedor">
+    <Titulo>QUÉ HACEMOS</Titulo>
+    <p class="intro">Conoce nuestros servicios</p>
+    <div class="rejilla">
+      {servicios.map((s) => (
+        <div>
+          <Image src={s.imagen} alt={s.alt} class="circulo" />
+          <h3>{s.titulo}</h3>
+          <ul>{s.lista.map((x) => <li>{x}</li>)}</ul>
+        </div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  section { padding: 90px 0 88px; background: #fff; }
+  .intro { margin-bottom: 55px; font-size: 18px; text-align: center; }
+  .rejilla { display: grid; grid-template-columns: repeat(3, 1fr); gap: 50px 30px; }
+  .circulo { width: 100%; max-width: 360px; margin: 0 auto 32px; padding: 6px; border-radius: 50%; background: #ebebeb; }
+  h3 { margin-bottom: 15px; font-size: 24px; text-align: center; color: var(--rojo-claro); }
+  ul { margin: 0; padding-left: 40px; }
+  @media (max-width: 991px) { .rejilla { grid-template-columns: 1fr; max-width: 400px; margin-inline: auto; } }
+  @media (max-width: 767px) { section { padding: 60px 0; } .intro { margin-bottom: 40px; font-size: 15px; } }
+</style>

@@ -1,0 +1,35 @@
+---
+import { Image } from 'astro:assets';
+import retrato from '../assets/marca/Oswaldo-Vega.jpg';
+import { whatsapp } from '../data/sitio';
+import Icono from './Icono.astro';
+import Titulo from './Titulo.astro';
+---
+<section id="nosotros">
+  <div class="contenedor columnas">
+    <div class="foto"><Image src={retrato} alt="Oswaldo Vega" /></div>
+    <div>
+      <Titulo izquierda>RENDER <span>PRODUCCIÓN</span> AUDIOVISUAL</Titulo>
+      <p>Hola, gracias por tomarte un tiempo para saber de nosotros, soy Oswaldo Vega productor de medios audiovisuales en RENDER PRODUCCION AUDIOVISUAL, tengo más de 20 años de experiencia.</p>
+      <p>Y junto con mi equipo hemos tenido el lujo de trabajar para grandes compañías como QUALA, ALIANZA TEAM, BEIERSDORF, CONSTRUCTORA COLPATRIA, MUY, HENKEL, GRUPO DIANA, COLOMBINA, ALPINA, RAMO entre otros y con orgullo te puedo afirmar que nos hemos convertido en sus aliados estratégicos.</p>
+      <p>Mi compromiso no solo es solo producir con pasión y creatividad: Comerciales, Videos, Tomas Aéreas, Animaciones y Fotografía Publicitaria. Mi compromiso es que estos productos audiovisuales te ayuden a Vender más y también Capacitar, Motivar y Comunicar a los empleados de tu compañía.</p>
+      <p>Hemos desarrollado herramientas audiovisuales en países como México, Guatemala, Honduras, Nicaragua, República Dominicana, Panamá, Venezuela, Brasil, Ecuador y Perú.</p>
+      <p>Te invito a que conozcas nuestros servicios y nuestro portafolio, te darán ideas de lo que podemos hacer.</p>
+      <a class="escribeme" href={whatsapp} target="_blank" rel="noopener"><Icono nombre="sobre-linea" /><span>Escríbeme, me encantaría saber cual es tu siguiente reto audiovisual.</span></a>
+    </div>
+  </div>
+</section>
+
+<style>
+  section { padding: 60px 0 102px; background: var(--claro); }
+  .columnas { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; align-items: start; }
+  .foto { padding: 6px; background: #ebebeb; }
+  .foto :global(img) { width: 100%; }
+  .escribeme { display: inline-flex; align-items: center; gap: 12px; margin-top: 26px; padding: 14px 20px; background: var(--rojo-boton); color: #fff; font-size: 14px; font-weight: 700; line-height: 1.3; }
+  .escribeme:hover { filter: brightness(1.1); }
+  .escribeme :global(svg) { flex: none; font-size: 16px; }
+  @media (max-width: 767px) {
+    section { padding: 40px 0 60px; }
+    .columnas { grid-template-columns: 1fr; }
+  }
+</style>

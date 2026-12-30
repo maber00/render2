@@ -1,0 +1,44 @@
+---
+import { getImage } from 'astro:assets';
+import fondo from '../assets/fondos/Fondo-Cifras-1.jpg';
+
+const cifras = [
+  { valor: 23, color: '#eb145b', texto: 'Años de experiencia' },
+  { valor: 3000, color: '#14bde8', texto: 'Proyectos Audiovisuales' },
+  { valor: 10, color: '#ea9515', texto: 'Producción en 10 países de Latinoamérica' },
+  { valor: 100, color: '#14e02c', texto: 'Video Marketing', sufijo: '%' },
+];
+const bg = await getImage({ src: fondo, format: 'webp' });
+---
+<section class="franja" style={`background-image:url(${bg.src})`}>
+  <div class="contenedor rejilla">
+    {cifras.map((c) => (
+      <div>
+        <div class="circulo">
+          <svg viewBox="0 0 180 180" aria-hidden="true">
+            <circle cx="90" cy="90" r="50" fill="rgb(255 255 255 / .08)" />
+            <circle cx="90" cy="90" r="85" class="pista" />
+            <circle cx="90" cy="90" r="85" class="arco" pathLength="100" stroke={c.color} style={`--p:${Math.min(c.valor, 100)}`} />
+          </svg>
+          <span class="valor">{c.valor}{c.sufijo && <sup>{c.sufijo}</sup>}</span>
+        </div>
+        <h3>{c.texto}</h3>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  section { --foco: 36%; padding: 200px 0 195px; }
+  .rejilla { display: grid; grid-template-columns: repeat(4, 1fr); gap: 30px; }
+  .circulo { position: relative; width: 180px; height: 180px; margin: 0 auto 35px; }
+  svg { display: block; rotate: -90deg; }
+  .pista, .arco { fill: none; stroke-width: 10; }
+  .pista { stroke: rgb(255 255 255 / .1); }
+  .arco { stroke-dasharray: var(--p) 100; }
+  .valor { position: absolute; inset: 0; display: grid; grid-auto-flow: column; place-content: center; font-size: 25px; font-weight: 400; color: #f8f8f8; }
+  sup { align-self: start; margin-top: 8px; font-size: 10px; line-height: 1; vertical-align: baseline; }
+  h3 { font-size: 18px; text-align: center; color: #fff; }
+  @media (max-width: 991px) { section { padding: 100px 0; } .rejilla { grid-template-columns: 1fr 1fr; gap: 50px 20px; } }
+  @media (max-width: 479px) { .circulo { width: 140px; height: 140px; margin-bottom: 20px; } h3 { font-size: 16px; } }
+</style>

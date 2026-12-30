@@ -1,0 +1,9 @@
+---
+import Icono from './Icono.astro';
+import { whatsapp } from '../data/sitio';
+---
+<a href={whatsapp} target="_blank" rel="nofollow noopener"><Icono nombre="whatsapp" /><span class="solo-lectores">Abrir chat</span></a>
+<style>
+  a { position: fixed; z-index: 60; right: 20px; bottom: 20px; display: grid; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: #25d366; color: #fff; font-size: 36px; box-shadow: 1px 6px 24px rgb(7 94 84 / .24); }
+  a:hover { background: #128c7e; }
+</style>

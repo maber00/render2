@@ -1,0 +1,15 @@
+---
+interface Props { claro?: boolean; izquierda?: boolean; }
+const { claro, izquierda } = Astro.props;
+---
+<h2 class:list={{ claro, izquierda }}><slot /></h2>
+<hr class:list={{ izquierda }} />
+<style>
+  h2 { max-width: 850px; margin: 0 auto 10px; font-size: 60px; font-weight: 900; line-height: 60px; text-align: center; }
+  h2.claro { color: #fff; }
+  hr { width: 120px; height: 5px; margin: 32px auto; border: 0; background: var(--rojo); }
+  .izquierda { margin-left: 0; text-align: left; }
+  h2 :global(span) { color: var(--rojo); }
+  @media (max-width: 1199px) { h2 { font-size: 52px; line-height: 1.05; } }
+  @media (max-width: 767px) { h2 { font-size: 30px; line-height: 1.2; } hr { margin-block: 24px 32px; } }
+</style>

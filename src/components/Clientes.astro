@@ -1,0 +1,62 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import Icono from './Icono.astro';
+
+const archivos = import.meta.glob<{ default: ImageMetadata }>('../assets/logos/*.png', { eager: true });
+// Mismo orden del original. Los nombres son los que se leen en cada logo.
+const logos: [number, string][] = [
+  [1, 'Sancho BBDO'], [4, 'Quala'], [3, 'Ramo'], [2, 'Salud Total'], [24, 'Alianza Team'], [23, 'Alpina'], [22, 'Altipal'], [21, 'Baker McKenzie'],
+  [20, 'Scotiabank Colpatria'], [19, 'Beiersdorf'], [18, 'Casa Luker'], [17, 'Cámara de Comercio de Bogotá'], [16, 'Los Nogales'], [14, 'Colombina'],
+  [15, 'Colmena Seguros'], [13, 'Constructora Colpatria'], [12, 'Grupo Diana'], [11, 'Fini'], [10, 'Henkel'], [9, "L'avanté Paris"], [8, 'LATAM Airlines'],
+  [7, 'makro'], [6, 'MUY'], [5, 'Postobón'],
+];
+---
+<section>
+  <span class="aviso">PENDIENTE: foto de fondo (cartaena.jpg)</span>
+  <div class="contenedor">
+    <p class="intro">Proyectos exitosos, relaciones duraderas:</p>
+    <div class="fila">
+      <button type="button" class="flecha"><Icono nombre="izquierda" /><span class="solo-lectores">Logos anteriores</span></button>
+      <ul>
+        {logos.map(([n, nombre]) => <li><Image src={archivos[`../assets/logos/${n}.png`].default} alt={nombre} /></li>)}
+      </ul>
+      <button type="button" class="flecha"><Icono nombre="derecha" /><span class="solo-lectores">Logos siguientes</span></button>
+    </div>
+  </div>
+</section>
+
+<style>
+  section { position: relative; padding: 200px 0; color: #fff; background: repeating-linear-gradient(45deg, #222 0 20px, #272727 20px 40px); }
+  .aviso { position: absolute; top: 16px; left: 50%; translate: -50%; width: max-content; max-width: 90%; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-align: center; color: #aaa; }
+  .intro { margin-bottom: 55px; font-size: 18px; text-align: center; }
+  .fila { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .flecha { flex: none; }
+  ul { display: flex; width: 960px; margin: 0; padding: 0; overflow-x: auto; list-style: none; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  ul::-webkit-scrollbar { display: none; }
+  li { flex: 0 0 20%; display: grid; place-items: center; scroll-snap-align: start; opacity: .6; transition: opacity .3s; }
+  li:hover { opacity: 1; }
+  @media (max-width: 991px) { li { flex-basis: 33.333%; } }
+  @media (max-width: 767px) { section { padding: 110px 0; } .intro { font-size: 15px; } li { flex-basis: 50%; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('.fila').forEach((fila) => {
+    const lista = fila.querySelector('ul')!;
+    const [antes, despues] = fila.querySelectorAll('.flecha');
+    const mover = (sentido: number) => {
+      const paso = lista.firstElementChild!.getBoundingClientRect().width;
+      const fin = lista.scrollWidth - lista.clientWidth;
+      const destino = lista.scrollLeft + sentido * paso;
+      lista.scrollTo({ left: destino > fin + 5 ? 0 : destino < -5 ? fin : destino, behavior: 'smooth' });
+    };
+    let reloj: number | undefined;
+    const reposo = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const andar = () => { clearInterval(reloj); if (!reposo) reloj = window.setInterval(() => mover(1), 4000); };
+    antes.addEventListener('click', () => { mover(-1); andar(); });
+    despues.addEventListener('click', () => { mover(1); andar(); });
+    fila.addEventListener('pointerenter', () => clearInterval(reloj));
+    fila.addEventListener('pointerleave', andar);
+    andar();
+  });
+</script>

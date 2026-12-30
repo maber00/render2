@@ -1,0 +1,63 @@
+---
+import { Image } from 'astro:assets';
+import logo from '../assets/marca/logo-render.png';
+import { menu } from '../data/sitio';
+import Icono from './Icono.astro';
+const enInicio = Astro.url.pathname === '/';
+---
+<header>
+  <div class="contenedor barra">
+    <a href="/" class="logo"><Image src={logo} alt="Render" loading="eager" /></a>
+    <button class="abrir" type="button" aria-expanded="false" aria-controls="menu"><Icono nombre="menu" /><span class="solo-lectores">Menú</span></button>
+    <nav id="menu" aria-label="Principal">
+      <ul>
+        {menu.map(({ texto, href }, i) => <li><a href={href} class:list={{ activo: enInicio && i === 0 }}>{texto}</a></li>)}
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<style>
+  header { position: sticky; top: 0; z-index: 50; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .15); }
+  .barra { display: flex; align-items: center; justify-content: space-between; min-height: var(--alto-encabezado); }
+  .logo :global(img) { width: var(--ancho-logo); }
+  nav { margin-right: -14px; }
+  ul { display: flex; margin: 0; padding: 0; list-style: none; }
+  nav a { display: block; padding: 0 14px; font-weight: 400; line-height: var(--alto-encabezado); color: #666; }
+  nav a:hover, nav a.activo { color: var(--rojo); }
+  .abrir { display: none; padding: 8px; border: 0; background: none; font-size: 26px; line-height: 0; color: #666; }
+
+  @media (max-width: 991px) {
+    .abrir { display: block; }
+    nav { display: none; position: absolute; inset: 100% 0 auto; margin: 0; background: #fff; border-top: 1px solid #ebebeb; box-shadow: 0 6px 10px rgb(0 0 0 / .12); }
+    nav.abierto { display: block; }
+    ul { flex-direction: column; }
+    li + li { border-top: 1px solid #f0f0f0; }
+    nav a { padding: 0 20px; line-height: 48px; }
+  }
+</style>
+
+<script>
+  const boton = document.querySelector<HTMLButtonElement>('.abrir')!;
+  const nav = document.querySelector<HTMLElement>('#menu')!;
+  const alternar = (abierto: boolean) => {
+    nav.classList.toggle('abierto', abierto);
+    boton.setAttribute('aria-expanded', String(abierto));
+  };
+  boton.addEventListener('click', () => alternar(!nav.classList.contains('abierto')));
+  nav.addEventListener('click', (e) => (e.target as Element).closest('a') && alternar(false));
+  document.addEventListener('keydown', (e) => e.key === 'Escape' && alternar(false));
+
+  // Marca en el menú la sección visible (solo en la portada).
+  if (location.pathname === '/') {
+    const enlaces = [...nav.querySelectorAll('a')];
+    const secciones = enlaces.map((a) => (a.hash ? document.querySelector<HTMLElement>(a.hash) : null));
+    const marcar = () => {
+      let activo = 0;
+      secciones.forEach((s, i) => { if (s && s.getBoundingClientRect().top <= 140) activo = i; });
+      enlaces.forEach((a, i) => a.classList.toggle('activo', i === activo));
+    };
+    addEventListener('scroll', marcar, { passive: true });
+    marcar();
+  }
+</script>

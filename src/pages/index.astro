@@ -1,0 +1,22 @@
+---
+import Base from '../layouts/Base.astro';
+import Carrusel from '../components/Carrusel.astro';
+import Nosotros from '../components/Nosotros.astro';
+import Servicios from '../components/Servicios.astro';
+import Testimonios from '../components/Testimonios.astro';
+import Portafolio from '../components/Portafolio.astro';
+import Cifras from '../components/Cifras.astro';
+import Clientes from '../components/Clientes.astro';
+import Contacto from '../components/Contacto.astro';
+import { titulo } from '../data/sitio';
+---
+<Base titulo={titulo}>
+  <Carrusel slot="antes" />
+  <Nosotros />
+  <Servicios />
+  <Testimonios />
+  <Portafolio />
+  <Cifras />
+  <Clientes />
+  <Contacto />
+</Base>

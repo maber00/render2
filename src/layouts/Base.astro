@@ -1,0 +1,30 @@
+---
+import { Font } from 'astro:assets';
+import BotonWhatsapp from '../components/BotonWhatsapp.astro';
+import Encabezado from '../components/Encabezado.astro';
+import Pie from '../components/Pie.astro';
+import '../styles/global.css';
+
+interface Props { titulo: string; }
+const canonica = new URL(Astro.url.pathname, Astro.site);
+---
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{Astro.props.titulo}</title>
+    <link rel="canonical" href={canonica} />
+    <!-- PENDIENTE: favicon-render.png no se recuperó. -->
+    <link rel="icon" href="data:," />
+    <Font cssVariable="--fuente-titulos" />
+    <Font cssVariable="--fuente-texto" />
+  </head>
+  <body>
+    <slot name="antes" />
+    <Encabezado />
+    <main><slot /></main>
+    <Pie />
+    <BotonWhatsapp />
+  </body>
+</html>
